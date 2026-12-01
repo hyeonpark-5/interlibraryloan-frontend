@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+/*
+ * 디자인 토큰. 밝은 아이보리 바탕에 포레스트 그린 주색을 쓴다.
+ * 상태 색은 Tailwind 기본 색(sky, amber, emerald, stone, rose)을 그대로 쓴다.
+ */
+@theme {
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo',
+    'Noto Sans KR', 'Malgun Gothic', sans-serif;
+
+  /* 주색: 포레스트 그린. 기본 단계는 700 */
+  --color-primary-50: #e8f6ec;
+  --color-primary-100: #d3eddb;
+  --color-primary-200: #aeddbc;
+  --color-primary-300: #86cfa0;
+  --color-primary-400: #4fae72;
+  --color-primary-500: #2a8f52;
+  --color-primary-600: #1b7a41;
+  --color-primary-700: #166534;
+  --color-primary-800: #14532d;
+  --color-primary-900: #0f3f22;
+
+  /* 보조 강조: 허니 */
+  --color-honey-100: #fef3c7;
+  --color-honey-500: #f59e0b;
+  --color-honey-700: #b45309;
+
+  /* 바탕과 글자 */
+  --color-canvas: #fffbf2;
+  --color-surface: #ffffff;
+  --color-line: #efe6d5;
+  --color-ink: #1c1917;
+  --color-ink-soft: #78716c;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary-600);
+    outline-offset: 2px;
+  }
+}

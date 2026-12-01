@@ -1,0 +1,35 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# 환경 변수와 비밀값. 예시 파일만 올린다
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Claude Code. 스킬만 올리고 로컬 설정은 올리지 않는다
+.claude/*
+!.claude/skills/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
