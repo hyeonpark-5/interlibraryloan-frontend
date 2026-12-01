@@ -141,7 +141,8 @@ interface HoldingRowProps {
 
 function HoldingRow({ holding, reasons, onRequest }: HoldingRowProps) {
   return (
-    <li className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+    // 버튼은 좁은 화면에서도 오른쪽에 둔다. 아래로 내리면 소장 도서관이 많을 때 목록이 두 배로 길어진다
+    <li className="flex items-center justify-between gap-3 px-4 py-3.5 sm:gap-4">
       <div className="min-w-0">
         <p className={`font-medium ${holding.requestable ? '' : 'text-ink-soft'}`}>{holding.libraryName}</p>
         <p className="mt-0.5 text-sm text-ink-soft">
@@ -156,7 +157,8 @@ function HoldingRow({ holding, reasons, onRequest }: HoldingRowProps) {
       </div>
       <div className="shrink-0">
         {holding.requestable ? (
-          <Button onClick={onRequest} aria-label={`${holding.libraryName} 자료 신청`}>
+          // 소장 도서관이 많으면 같은 버튼이 줄줄이 놓이므로, 진한 버튼 대신 테두리 버튼으로 가볍게 둔다
+          <Button variant="secondary" onClick={onRequest} aria-label={`${holding.libraryName} 자료 신청`}>
             신청
           </Button>
         ) : (

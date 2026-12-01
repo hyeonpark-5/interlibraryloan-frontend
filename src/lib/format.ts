@@ -3,13 +3,23 @@ export function joinText(parts: (string | number | null | undefined)[], separato
   return parts.filter((part) => part !== null && part !== undefined && part !== '').join(separator)
 }
 
-/** 권차와 권 제목을 붙인 책 제목. 예) 토지 3 : 제1부 */
+/** 글자 안에 그 낱말이 따로 떨어져 있는가. "[3]"의 3은 맞고, "19세기"의 1은 아니다 */
+function containsToken(text: string, token: string): boolean {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(^|[^0-9A-Za-z가-힣])${escaped}($|[^0-9A-Za-z가-힣])`).test(text)
+}
+
+/**
+ * 권차와 권 제목을 붙인 책 제목. 예) 토지 3 : 제1부
+ * 실제 소장 자료는 제목에 권차와 권 제목이 이미 들어 있기도 하다. 백엔드는 제목을 받은 그대로 두므로,
+ * 제목에 이미 있는 것은 다시 붙이지 않는다.
+ */
 export function bookTitle(book: { title: string; volume?: string | null; volumeTitle?: string | null }): string {
   let title = book.title
-  if (book.volume) {
+  if (book.volume && !containsToken(title, book.volume)) {
     title += ` ${book.volume}`
   }
-  if (book.volumeTitle) {
+  if (book.volumeTitle && !title.includes(book.volumeTitle)) {
     title += ` : ${book.volumeTitle}`
   }
   return title

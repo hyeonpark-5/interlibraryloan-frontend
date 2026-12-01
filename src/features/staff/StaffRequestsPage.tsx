@@ -1,5 +1,5 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -38,9 +38,51 @@ function isStatus(raw: string | null): raw is LoanRequestStatus {
   return raw !== null && (STATUS_ORDER as string[]).includes(raw)
 }
 
+interface ListTarget {
+  side?: StaffRequestSide
+  status?: LoanRequestStatus
+  requestNo?: string
+  page?: number
+}
+
+/** 할 일이 하나도 없을 때 여는 목록 */
+const ALL_LENDING: ListTarget = { side: 'LENDING' }
+
+/** 보여줄 목록을 주소의 쿼리 값으로 */
+function searchParamsOf(next: ListTarget): Record<string, string> {
+  const result: Record<string, string> = {}
+  if (next.requestNo) {
+    result.requestNo = next.requestNo
+  } else {
+    const nextSide = next.side ?? 'LENDING'
+    result.side = SIDES.find((candidate) => candidate.side === nextSide)!.param
+    if (next.status && nextSide !== 'RETURNED_HERE') {
+      result.status = next.status
+    }
+  }
+  if (next.page) {
+    result.page = String(next.page + 1)
+  }
+  return result
+}
+
+/** 할 일 카드마다의 건수. 목록 API를 한 건만 불러 전체 건수를 읽는다 */
+function useTodoCounts() {
+  return useQueries({
+    queries: TODOS.map((todo) => {
+      const params: StaffRequestsParams = { side: todo.side, status: todo.status, page: 0, size: 1 }
+      return {
+        queryKey: staffRequestKeys.list(params),
+        queryFn: ({ signal }: { signal: AbortSignal }) => fetchStaffRequests(params, signal),
+      }
+    }),
+  })
+}
+
 /**
  * 업무함. 우리 도서관이 관여한 요청을 어느 쪽인지와 상태로 걸러 본다.
  * 조건을 주소에 둬서 새로 고침과 뒤로 가기에도 보던 목록이 그대로다.
+ * 조건 없이 들어오면(메뉴의 업무함) 할 일이 남은 첫 카드를 열어, 빈 목록부터 보여주지 않는다.
  */
 export function StaffRequestsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -51,6 +93,24 @@ export function StaffRequestsPage() {
   const requestNo = (searchParams.get('requestNo') ?? '').trim()
   const page = pageIndexOf(searchParams.get('page'))
 
+  const todoCounts = useTodoCounts()
+  const counts = todoCounts.map((query) => query.data?.totalElements)
+  const explicit = searchParams.has('side') || searchParams.has('requestNo')
+  const countsSettled = todoCounts.every((query) => !query.isPending)
+  // 조건이 주소에 정해질 때까지는 아무 목록도 열지 않는다
+  const choosingDefault = !explicit
+  // 할 일이 남은 첫 카드. 다 비었으면 보내는 요청 전체를 보여준다
+  const defaultTarget: ListTarget | null =
+    !explicit && countsSettled ? (TODOS.find((_, index) => (counts[index] ?? 0) > 0) ?? ALL_LENDING) : null
+
+  useEffect(() => {
+    if (defaultTarget) {
+      // 조건을 주소에 박아 둔다. 그래야 나중에 건수가 바뀌어도 보던 목록이 저절로 바뀌지 않고,
+      // 뒤로 가기를 눌러도 조건 없는 주소로 돌아와 다시 이리로 튕기지 않는다
+      setSearchParams(searchParamsOf({ side: defaultTarget.side, status: defaultTarget.status }), { replace: true })
+    }
+  }, [defaultTarget, setSearchParams])
+
   const params: StaffRequestsParams = requestNo
     ? { requestNo, page, size: PAGE_SIZE }
     : { side, status, page, size: PAGE_SIZE }
@@ -58,24 +118,12 @@ export function StaffRequestsPage() {
   const requests = useQuery({
     queryKey: staffRequestKeys.list(params),
     queryFn: ({ signal }) => fetchStaffRequests(params, signal),
+    enabled: !choosingDefault,
     placeholderData: keepPreviousData,
   })
 
-  function show(next: { side?: StaffRequestSide; status?: LoanRequestStatus; requestNo?: string; page?: number }) {
-    const result: Record<string, string> = {}
-    if (next.requestNo) {
-      result.requestNo = next.requestNo
-    } else {
-      const nextSide = next.side ?? 'LENDING'
-      result.side = SIDES.find((candidate) => candidate.side === nextSide)!.param
-      if (next.status && nextSide !== 'RETURNED_HERE') {
-        result.status = next.status
-      }
-    }
-    if (next.page) {
-      result.page = String(next.page + 1)
-    }
-    setSearchParams(result)
+  function show(next: ListTarget) {
+    setSearchParams(searchParamsOf(next))
   }
 
   return (
@@ -83,7 +131,8 @@ export function StaffRequestsPage() {
       <h1 className="text-xl font-semibold">업무함</h1>
 
       <TodoCards
-        activeSide={requestNo ? null : side}
+        counts={counts}
+        activeSide={requestNo || choosingDefault ? null : side}
         activeStatus={status}
         onSelect={(todo) => show({ side: todo.side, status: todo.status })}
       />
@@ -156,7 +205,11 @@ export function StaffRequestsPage() {
         ) : requests.data.totalElements === 0 ? (
           <EmptyState
             title={requestNo ? '그 번호의 요청이 없습니다' : '해당하는 요청이 없습니다'}
-            description={requestNo ? '번호를 다시 확인해 주세요. 예) LR-20261201-000001' : undefined}
+            description={
+              requestNo
+                ? '번호를 다시 확인해 주세요. 예) LR-20261201-000001'
+                : '위의 할 일 카드에서 처리할 요청이 남은 곳을 확인할 수 있습니다.'
+            }
           />
         ) : (
           <section aria-busy={requests.isPlaceholderData} className={requests.isPlaceholderData ? 'opacity-60' : ''}>
@@ -180,28 +233,20 @@ export function StaffRequestsPage() {
 }
 
 interface TodoCardsProps {
-  /** 지금 보고 있는 쪽. 요청 번호로 찾는 중이면 null */
+  /** 카드마다의 건수. 아직 모르면 undefined */
+  counts: (number | undefined)[]
+  /** 지금 보고 있는 쪽. 요청 번호로 찾는 중이거나 아직 고르는 중이면 null */
   activeSide: StaffRequestSide | null
   activeStatus: LoanRequestStatus | undefined
   onSelect: (todo: (typeof TODOS)[number]) => void
 }
 
-/** 할 일 바로가기. 건수는 목록 API를 한 건만 불러 전체 건수를 읽는다 */
-function TodoCards({ activeSide, activeStatus, onSelect }: TodoCardsProps) {
-  const counts = useQueries({
-    queries: TODOS.map((todo) => {
-      const params: StaffRequestsParams = { side: todo.side, status: todo.status, page: 0, size: 1 }
-      return {
-        queryKey: staffRequestKeys.list(params),
-        queryFn: ({ signal }: { signal: AbortSignal }) => fetchStaffRequests(params, signal),
-      }
-    }),
-  })
-
+/** 할 일 바로가기 */
+function TodoCards({ counts, activeSide, activeStatus, onSelect }: TodoCardsProps) {
   return (
     <section aria-label="할 일" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-7">
       {TODOS.map((todo, index) => {
-        const count = counts[index].data?.totalElements
+        const count = counts[index]
         const active = todo.side === activeSide && todo.status === activeStatus
         return (
           <button

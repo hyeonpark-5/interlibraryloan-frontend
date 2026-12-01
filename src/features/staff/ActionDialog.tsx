@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { ApiError, isApiError } from '@/lib/api/client'
 import type { InspectionResult, LenderReasonCode, StaffLoanRequestDetail } from '@/lib/api/types'
+import { bookTitle } from '@/lib/format'
 import { performStaffAction, staffItemKeys, staffRequestKeys, type StaffActionBody } from './api'
 import { ACTION_LABEL, DESTRUCTIVE_ACTIONS, INSPECTIONS, LENDER_REASONS, type StaffAction } from './labels'
 
@@ -240,7 +241,7 @@ export function ActionDialog({ request, action, onClose, onDone }: ActionDialogP
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-stone-50 px-3 py-2.5">
           <dt className="text-ink-soft">책</dt>
-          <dd className="font-medium">{request.book.title}</dd>
+          <dd className="font-medium">{bookTitle(request.book)}</dd>
           <dt className="text-ink-soft">등록번호</dt>
           <dd className="font-mono">{request.item.barcode}</dd>
           {action === 'CHECK_OUT' && (

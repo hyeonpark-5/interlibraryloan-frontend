@@ -8,7 +8,7 @@ import { Callout } from '@/components/ui/Callout'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { isApiError } from '@/lib/api/client'
 import type { StaffLoanRequestDetail } from '@/lib/api/types'
-import { daysUntil, formatDateTime, formatDay, joinText } from '@/lib/format'
+import { bookTitle, daysUntil, formatDateTime, formatDay, joinText } from '@/lib/format'
 import { ActionDialog } from './ActionDialog'
 import { fetchStaffRequest, staffRequestKeys } from './api'
 import {
@@ -135,7 +135,7 @@ function RequestDetail({ loanRequestId }: { loanRequestId: number }) {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="책과 자료">
           <Row label="책">
-            <p className="font-medium break-keep">{joinText([data.book.title, data.book.volume], ' ')}</p>
+            <p className="font-medium break-keep">{bookTitle(data.book)}</p>
             <p className="text-ink-soft">
               {joinText([data.book.author, data.book.publisher, data.book.publishedYear]) || '저자 정보 없음'}
             </p>

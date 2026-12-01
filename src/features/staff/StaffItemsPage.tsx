@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
 import type { StaffItemSummary } from '@/lib/api/types'
-import { joinText } from '@/lib/format'
+import { bookTitle, joinText } from '@/lib/format'
 import { fetchStaffItems, staffItemKeys, type StaffItemsParams } from './api'
 import { ITEM_STATUS_LABEL, ITEM_STATUS_TONE } from './labels'
 import { STATUS_LABEL, STATUS_TONE } from './status'
@@ -231,7 +231,7 @@ function ItemTable({ rows }: { rows: StaffItemSummary[] }) {
               >
                 <td className="px-4 py-3 font-mono whitespace-nowrap">{row.barcode}</td>
                 <td className="px-3 py-3">
-                  <p className="font-medium break-keep">{joinText([row.title, row.volume], ' ')}</p>
+                  <p className="font-medium break-keep">{bookTitle(row)}</p>
                   {row.author && <p className="mt-0.5 text-xs text-ink-soft">{row.author}</p>}
                   {row.accessoryNote && (
                     <p className="mt-1">
