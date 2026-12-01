@@ -43,6 +43,13 @@ export function formatFullDate(value: string): string {
   return FULL_DATE_FORMAT.format(toDate(value))
 }
 
+const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('ko-KR', { year: '2-digit', month: '2-digit', day: '2-digit' })
+
+/** 표에 넣는 짧은 날짜. 예) 26. 12. 01. */
+export function formatShortDate(value: string): string {
+  return SHORT_DATE_FORMAT.format(toDate(value))
+}
+
 /** 오늘부터 그 날짜까지 남은 날 수. 지났으면 음수 */
 export function daysUntil(localDate: string): number {
   const now = new Date()
