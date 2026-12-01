@@ -4,6 +4,14 @@
  */
 const STORAGE_KEY = 'ill.userId'
 
+const listeners = new Set<() => void>()
+
+function notify(): void {
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
 export function getSessionUserId(): number | null {
   const raw = localStorage.getItem(STORAGE_KEY)
   if (raw === null) {
@@ -15,8 +23,20 @@ export function getSessionUserId(): number | null {
 
 export function setSessionUserId(userId: number): void {
   localStorage.setItem(STORAGE_KEY, String(userId))
+  notify()
 }
 
 export function clearSession(): void {
   localStorage.removeItem(STORAGE_KEY)
+  notify()
+}
+
+/** 계정이 바뀌면 알려준다. 다른 탭에서 바뀐 것도 함께 알린다 */
+export function subscribeSession(listener: () => void): () => void {
+  listeners.add(listener)
+  window.addEventListener('storage', listener)
+  return () => {
+    listeners.delete(listener)
+    window.removeEventListener('storage', listener)
+  }
 }
