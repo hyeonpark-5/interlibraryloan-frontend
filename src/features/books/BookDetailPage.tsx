@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
+import { BackLink } from '@/components/ui/BackLink'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -47,7 +48,7 @@ export function BookDetailPage() {
   if (!validId || (book.isError && isApiError(book.error) && book.error.code === 'BOOK_NOT_FOUND')) {
     return (
       <div>
-        <BackLink />
+        <BackLink fallbackTo="/books" fallbackLabel="책 찾기" />
         <EmptyState title="책을 찾을 수 없습니다" description="주소가 바뀌었거나 없는 책입니다." />
       </div>
     )
@@ -55,7 +56,7 @@ export function BookDetailPage() {
   if (book.isPending) {
     return (
       <div>
-        <BackLink />
+        <BackLink fallbackTo="/books" fallbackLabel="책 찾기" />
         <DetailSkeleton />
       </div>
     )
@@ -63,7 +64,7 @@ export function BookDetailPage() {
   if (book.isError) {
     return (
       <div>
-        <BackLink />
+        <BackLink fallbackTo="/books" fallbackLabel="책 찾기" />
         <EmptyState title="책 정보를 불러오지 못했습니다" description={book.error.message}>
           <Button onClick={() => book.refetch()}>다시 시도</Button>
         </EmptyState>
@@ -78,7 +79,7 @@ export function BookDetailPage() {
 
   return (
     <div>
-      <BackLink />
+      <BackLink fallbackTo="/books" fallbackLabel="책 찾기" />
       <header>
         <h1 className="text-xl font-semibold break-keep">{bookTitle(book.data)}</h1>
         <p className="mt-1 text-sm text-ink-soft">
@@ -163,25 +164,6 @@ function HoldingRow({ holding, reasons, onRequest }: HoldingRowProps) {
         )}
       </div>
     </li>
-  )
-}
-
-/** 검색 결과에서 왔으면 그 결과로 돌아가고, 주소로 바로 왔으면 책 찾기로 간다 */
-function BackLink() {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const className = 'mb-4 inline-flex items-center gap-1 text-sm text-ink-soft hover:text-ink'
-  if (location.key === 'default') {
-    return (
-      <Link to="/books" className={className}>
-        <span aria-hidden="true">←</span> 책 찾기
-      </Link>
-    )
-  }
-  return (
-    <button type="button" onClick={() => navigate(-1)} className={className}>
-      <span aria-hidden="true">←</span> 뒤로
-    </button>
   )
 }
 

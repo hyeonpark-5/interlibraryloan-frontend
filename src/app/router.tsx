@@ -3,6 +3,8 @@ import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireActor } from '@/features/auth/RequireActor'
 import { BookDetailPage } from '@/features/books/BookDetailPage'
 import { BookSearchPage } from '@/features/books/BookSearchPage'
+import { MyRequestDetailPage } from '@/features/requests/MyRequestDetailPage'
+import { MyRequestsPage } from '@/features/requests/MyRequestsPage'
 import { PatronLayout } from '@/layouts/PatronLayout'
 import { StaffLayout } from '@/layouts/StaffLayout'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -27,8 +29,8 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/books" replace /> },
           { path: 'books', element: <BookSearchPage /> },
           { path: 'books/:bibRecordId', element: <BookDetailPage /> },
-          { path: 'requests', element: <PlaceholderPage title="내 신청" /> },
-          { path: 'requests/:loanRequestId', element: <PlaceholderPage title="신청 상세" /> },
+          { path: 'requests', element: <MyRequestsPage /> },
+          { path: 'requests/:loanRequestId', element: <MyRequestDetailPage /> },
         ],
       },
     ],
