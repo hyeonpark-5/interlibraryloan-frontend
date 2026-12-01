@@ -5,6 +5,7 @@ import { BookDetailPage } from '@/features/books/BookDetailPage'
 import { BookSearchPage } from '@/features/books/BookSearchPage'
 import { MyRequestDetailPage } from '@/features/requests/MyRequestDetailPage'
 import { MyRequestsPage } from '@/features/requests/MyRequestsPage'
+import { StaffRequestDetailPage } from '@/features/staff/StaffRequestDetailPage'
 import { StaffRequestsPage } from '@/features/staff/StaffRequestsPage'
 import { PatronLayout } from '@/layouts/PatronLayout'
 import { StaffLayout } from '@/layouts/StaffLayout'
@@ -45,7 +46,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="/staff/requests" replace /> },
           { path: 'requests', element: <StaffRequestsPage /> },
-          { path: 'requests/:loanRequestId', element: <PlaceholderPage title="요청 상세" /> },
+          { path: 'requests/:loanRequestId', element: <StaffRequestDetailPage /> },
           { path: 'items', element: <PlaceholderPage title="자료 찾기" /> },
         ],
       },

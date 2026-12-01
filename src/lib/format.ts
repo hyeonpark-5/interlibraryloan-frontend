@@ -50,6 +50,20 @@ export function formatShortDate(value: string): string {
   return SHORT_DATE_FORMAT.format(toDate(value))
 }
 
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat('ko-KR', {
+  year: '2-digit',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
+
+/** 시각까지 적는 날짜. 예) 26. 12. 01. 10:12 */
+export function formatDateTime(value: string): string {
+  return DATE_TIME_FORMAT.format(toDate(value))
+}
+
 /** 오늘부터 그 날짜까지 남은 날 수. 지났으면 음수 */
 export function daysUntil(localDate: string): number {
   const now = new Date()

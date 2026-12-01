@@ -1,5 +1,19 @@
 import { api } from '@/lib/api/client'
-import type { LoanRequestStatus, PageResponse, StaffLoanRequestSummary, StaffRequestSide } from '@/lib/api/types'
+import type {
+  CheckInBody,
+  CheckOutBody,
+  CompleteBody,
+  LoanRequestStatus,
+  MarkUnfulfillableBody,
+  PageResponse,
+  ReportLostBody,
+  ShipmentBody,
+  StaffCancelBody,
+  StaffLoanRequestDetail,
+  StaffLoanRequestSummary,
+  StaffRequestSide,
+} from '@/lib/api/types'
+import type { StaffAction } from './labels'
 
 /**
  * 사서의 요청 목록 조건.
@@ -17,6 +31,7 @@ export interface StaffRequestsParams {
 export const staffRequestKeys = {
   all: ['staff-requests'] as const,
   list: (params: StaffRequestsParams) => ['staff-requests', 'list', params] as const,
+  detail: (loanRequestId: number) => ['staff-requests', 'detail', loanRequestId] as const,
 }
 
 /** 우리 도서관의 요청 목록. 먼저 들어온 것부터 온다 */
@@ -25,4 +40,38 @@ export function fetchStaffRequests(
   signal?: AbortSignal,
 ): Promise<PageResponse<StaffLoanRequestSummary>> {
   return api<PageResponse<StaffLoanRequestSummary>>('/api/staff/loan-requests', { query: { ...params }, signal })
+}
+
+/** 요청 한 건. 지금 이 사서가 할 수 있는 행동 목록이 함께 온다 */
+export function fetchStaffRequest(loanRequestId: number, signal?: AbortSignal): Promise<StaffLoanRequestDetail> {
+  return api<StaffLoanRequestDetail>(`/api/staff/loan-requests/${loanRequestId}`, { signal })
+}
+
+/** 행동마다 주소가 하나씩 있다. 상태 값을 직접 바꾸는 주소는 없다 */
+const ACTION_PATH: Record<StaffAction, string> = {
+  SHIP: 'ship',
+  MARK_UNFULFILLABLE: 'mark-unfulfillable',
+  RESUME: 'resume',
+  CANCEL: 'cancel',
+  ARRIVE: 'arrive',
+  CHECK_OUT: 'check-out',
+  EXPIRE_PICKUP: 'expire-pickup',
+  CHECK_IN: 'check-in',
+  REPORT_LOST: 'report-lost',
+  RETURN_SHIP: 'return-ship',
+  COMPLETE: 'complete',
+}
+
+export type StaffActionBody =
+  | ShipmentBody
+  | MarkUnfulfillableBody
+  | StaffCancelBody
+  | CheckOutBody
+  | CheckInBody
+  | ReportLostBody
+  | CompleteBody
+
+/** 요청에 행동을 한다. 입력이 없는 행동은 본문 없이 보낸다. 성공하면 본문 없이 204가 온다 */
+export function performStaffAction(loanRequestId: number, action: StaffAction, body?: StaffActionBody): Promise<void> {
+  return api(`/api/staff/loan-requests/${loanRequestId}/${ACTION_PATH[action]}`, { method: 'POST', body })
 }
