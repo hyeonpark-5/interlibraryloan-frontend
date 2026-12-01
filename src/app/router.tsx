@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RequireActor } from '@/features/auth/RequireActor'
+import { BookSearchPage } from '@/features/books/BookSearchPage'
 import { PatronLayout } from '@/layouts/PatronLayout'
 import { StaffLayout } from '@/layouts/StaffLayout'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -23,7 +24,7 @@ export const router = createBrowserRouter([
         element: <PatronLayout />,
         children: [
           { index: true, element: <Navigate to="/books" replace /> },
-          { path: 'books', element: <PlaceholderPage title="책 찾기" /> },
+          { path: 'books', element: <BookSearchPage /> },
           { path: 'books/:bibRecordId', element: <PlaceholderPage title="책 상세" /> },
           { path: 'requests', element: <PlaceholderPage title="내 신청" /> },
           { path: 'requests/:loanRequestId', element: <PlaceholderPage title="신청 상세" /> },
