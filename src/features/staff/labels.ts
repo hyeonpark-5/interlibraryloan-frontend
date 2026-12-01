@@ -1,3 +1,4 @@
+import type { BadgeTone } from '@/components/ui/Badge'
 import type {
   ActorRelation,
   ActorType,
@@ -108,6 +109,19 @@ export const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
   IN_REPAIR: '수리 중',
   LOST: '분실',
   WITHDRAWN: '제적',
+}
+
+/** 자료 상태의 색. 서가에 있으면 초록, 상호대차로 묶였으면 하늘색·주색, 찾을 수 없거나 상했으면 분홍빨강이다 */
+export const ITEM_STATUS_TONE: Record<ItemStatus, BadgeTone> = {
+  AVAILABLE: 'emerald',
+  ON_LOAN: 'primary',
+  RESERVED: 'sky',
+  LENT_OUT: 'primary',
+  MISSING: 'rose',
+  DAMAGED: 'rose',
+  IN_REPAIR: 'amber',
+  LOST: 'rose',
+  WITHDRAWN: 'stone',
 }
 
 /**

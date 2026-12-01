@@ -5,16 +5,16 @@ import { BookDetailPage } from '@/features/books/BookDetailPage'
 import { BookSearchPage } from '@/features/books/BookSearchPage'
 import { MyRequestDetailPage } from '@/features/requests/MyRequestDetailPage'
 import { MyRequestsPage } from '@/features/requests/MyRequestsPage'
+import { StaffItemsPage } from '@/features/staff/StaffItemsPage'
 import { StaffRequestDetailPage } from '@/features/staff/StaffRequestDetailPage'
 import { StaffRequestsPage } from '@/features/staff/StaffRequestsPage'
 import { PatronLayout } from '@/layouts/PatronLayout'
 import { StaffLayout } from '@/layouts/StaffLayout'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { PlaceholderPage } from '@/pages/PlaceholderPage'
 
 /**
  * 화면 주소. 이용자용은 /, 사서용은 /staff 아래에 둔다.
- * 아직 만들지 않은 화면은 자리표시 화면이 대신한다.
+ * 계정 유형이 맞지 않으면 RequireActor가 그 유형의 첫 화면으로 보낸다.
  */
 export const router = createBrowserRouter([
   {
@@ -47,7 +47,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="/staff/requests" replace /> },
           { path: 'requests', element: <StaffRequestsPage /> },
           { path: 'requests/:loanRequestId', element: <StaffRequestDetailPage /> },
-          { path: 'items', element: <PlaceholderPage title="자료 찾기" /> },
+          { path: 'items', element: <StaffItemsPage /> },
         ],
       },
     ],

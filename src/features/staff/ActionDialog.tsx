@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { ApiError, isApiError } from '@/lib/api/client'
 import type { InspectionResult, LenderReasonCode, StaffLoanRequestDetail } from '@/lib/api/types'
-import { performStaffAction, staffRequestKeys, type StaffActionBody } from './api'
+import { performStaffAction, staffItemKeys, staffRequestKeys, type StaffActionBody } from './api'
 import { ACTION_LABEL, DESTRUCTIVE_ACTIONS, INSPECTIONS, LENDER_REASONS, type StaffAction } from './labels'
 
 const TRACKING_NO_MAX = 50
@@ -126,8 +126,11 @@ export function ActionDialog({ request, action, onClose, onDone }: ActionDialogP
 
   const perform = useMutation<void, Error, StaffActionBody | undefined>({
     mutationFn: (body) => performStaffAction(request.loanRequestId, action, body),
-    // 성공하든 거절되든 요청의 상태가 화면과 달라졌을 수 있다
-    onSettled: () => queryClient.invalidateQueries({ queryKey: staffRequestKeys.all }),
+    // 성공하든 거절되든 요청과 자료의 상태가 화면과 달라졌을 수 있다
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: staffItemKeys.all })
+      return queryClient.invalidateQueries({ queryKey: staffRequestKeys.all })
+    },
     onSuccess: () => onDone(action),
   })
 
