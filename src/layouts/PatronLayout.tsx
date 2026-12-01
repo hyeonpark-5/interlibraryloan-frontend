@@ -27,7 +27,7 @@ export function PatronLayout() {
               className={({ isActive }) =>
                 `border-b-2 px-3 py-3 transition-colors ${
                   isActive
-                    ? 'border-primary-700 font-medium text-primary-800'
+                    ? 'border-honey-500 font-medium text-primary-800'
                     : 'border-transparent text-ink-soft hover:text-ink'
                 }`
               }

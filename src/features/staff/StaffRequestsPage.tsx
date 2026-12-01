@@ -90,7 +90,7 @@ export function StaffRequestsPage() {
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div role="tablist" aria-label="어느 쪽 요청인지" className="inline-flex rounded-lg bg-stone-100 p-1 text-sm">
+          <div role="tablist" aria-label="어느 쪽 요청인지" className="inline-flex rounded-lg bg-stone-200/70 p-1 text-sm">
             {SIDES.map((candidate) => {
               const selected = !requestNo && candidate.side === side
               return (

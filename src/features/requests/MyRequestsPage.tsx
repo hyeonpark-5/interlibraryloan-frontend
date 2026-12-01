@@ -44,7 +44,7 @@ export function MyRequestsPage() {
     <div>
       <h1 className="text-xl font-semibold">내 신청</h1>
 
-      <div role="tablist" aria-label="신청 범위" className="mt-4 inline-flex rounded-lg bg-stone-100 p-1 text-sm">
+      <div role="tablist" aria-label="신청 범위" className="mt-4 inline-flex rounded-lg bg-stone-200/70 p-1 text-sm">
         {TABS.map((candidate) => {
           const selected = candidate.scope === tab.scope
           return (

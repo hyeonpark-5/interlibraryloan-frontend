@@ -67,7 +67,7 @@ export function StaffItemsPage() {
       <h1 className="text-xl font-semibold">자료 찾기</h1>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <div role="tablist" aria-label="찾는 방식" className="inline-flex rounded-lg bg-stone-100 p-1 text-sm">
+        <div role="tablist" aria-label="찾는 방식" className="inline-flex rounded-lg bg-stone-200/70 p-1 text-sm">
           {MODES.map((candidate) => {
             const selected = candidate.mode === mode
             return (

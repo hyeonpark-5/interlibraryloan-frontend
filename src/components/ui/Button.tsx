@@ -6,7 +6,7 @@ const VARIANT_CLASS: Record<Variant, string> = {
   primary: 'bg-primary-700 text-white hover:bg-primary-800',
   danger: 'bg-rose-700 text-white hover:bg-rose-800',
   secondary: 'border border-primary-300 bg-surface text-primary-800 hover:bg-primary-50',
-  ghost: 'text-ink-soft hover:bg-stone-100',
+  ghost: 'text-ink-soft hover:bg-stone-200/60',
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
